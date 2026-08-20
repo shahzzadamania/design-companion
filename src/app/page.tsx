@@ -1,69 +1,171 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Compass, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useStore } from "@/lib/store";
+import { useHydrated } from "@/lib/hooks";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { PrivacyNotice } from "@/components/shared/privacy-notice";
+import { EmptyState } from "@/components/shared/states";
+import { ReadinessMeter } from "@/components/shared/readiness-meter";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { assessReadiness } from "@/lib/ai/context";
+import { formatDate, timeAgo } from "@/lib/utils";
+import { Project } from "@/lib/types";
+
+export default function DashboardPage() {
+  const hydrated = useHydrated();
+  const router = useRouter();
+  const projects = useStore((s) => s.projects);
+  const ensureDemoProject = useStore((s) => s.ensureDemoProject);
+  const createProject = useStore((s) => s.createProject);
+  const deleteProject = useStore((s) => s.deleteProject);
+  const [pendingDelete, setPendingDelete] = useState<Project | null>(null);
+
+  const projectList = Object.values(projects).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+
+  function openDemo() {
+    const id = ensureDemoProject();
+    router.push(`/project/${id}/check-in`);
+  }
+
+  function newProject() {
+    const id = createProject();
+    router.push(`/project/${id}/onboarding`);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
+      <header className="flex flex-col gap-2">
+        <div className="flex items-center gap-2 text-accent">
+          <Sparkles className="h-5 w-5" />
+          <span className="text-sm font-semibold uppercase tracking-wide">Design Companion</span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+        <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Your design and product AI workspace</h1>
+        <p className="max-w-2xl text-sm text-ink-muted sm:text-base">
+          Brainstorm layouts, write UI copy, synthesize usability feedback, and keep a living project knowledge base —
+          all grounded in the context your team provides.
+        </p>
+      </header>
+
+      <main id="main-content" className="flex flex-col gap-8">
+        <PrivacyNotice />
+
+        <section className="grid gap-4 sm:grid-cols-2">
+          <Card className="border-accent/30 bg-accent/10">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-accent">
+                <Compass className="h-4 w-4" /> Use demo project
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <p className="text-sm text-ink-muted">
+                Explore Design Companion instantly with <strong>Mesa Market</strong>, a fictional local-food marketplace
+                with a full brief, knowledge base, and 30 synthetic usability feedback records already loaded.
+              </p>
+              <Button onClick={openDemo} variant="primary" className="w-fit">
+                Open Mesa Market demo
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Plus className="h-4 w-4" /> Start a new project
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <p className="text-sm text-ink-muted">
+                Set up a new project with a guided onboarding wizard covering audience, goals, constraints, and brand
+                voice — or skip ahead and load sample content.
+              </p>
+              <Button onClick={newProject} variant="outline" className="w-fit">
+                Create new project
+              </Button>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">Your local projects</h2>
+          {!hydrated ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="h-32 animate-pulse rounded-xl bg-surface-3" />
+              <div className="h-32 animate-pulse rounded-xl bg-surface-3" />
+            </div>
+          ) : projectList.length === 0 ? (
+            <EmptyState
+              title="No projects yet"
+              description="Projects are stored locally in this browser. Open the demo project or create a new one to get started."
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {projectList.map((project) => {
+                const readiness = assessReadiness(project.knowledgeBase);
+                return (
+                  <Card key={project.id} className="flex flex-col justify-between">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <CardTitle className="flex items-center gap-2">
+                          {project.brief.projectName || "Untitled project"}
+                          {project.isDemo && <Badge variant="purple">Demo</Badge>}
+                        </CardTitle>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${project.brief.projectName || "project"}`}
+                          onClick={() => setPendingDelete(project)}
+                          className="rounded-md p-1.5 text-ink-muted hover:bg-negative/12 hover:text-negative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-negative"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <p className="text-xs text-ink-muted">
+                        Updated {timeAgo(project.updatedAt)} - created {formatDate(project.createdAt)}
+                      </p>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
+                      <p className="line-clamp-2 text-sm text-ink-muted">
+                        {project.brief.productOrFeature || "No product description yet."}
+                      </p>
+                      <ReadinessMeter report={readiness} compact />
+                      <div className="flex gap-2">
+                        <Button asChild size="sm" variant="secondary">
+                          <Link href={`/project/${project.id}/check-in`}>Continue</Link>
+                        </Button>
+                        <Button asChild size="sm" variant="ghost">
+                          <Link href={`/project/${project.id}/onboarding`}>Edit setup</Link>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </main>
+
+      <footer className="mt-auto pt-6 text-center text-xs text-ink-muted">
+        All data is stored locally in this browser for prototype purposes only. See{" "}
+        <Link href={projectList[0] ? `/project/${projectList[0].id}/settings` : "/"} className="underline">
+          Settings
+        </Link>{" "}
+        in any project to export or reset data.
+      </footer>
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title="Delete this project?"
+        description={`"${pendingDelete?.brief.projectName || "This project"}" and all of its local data (chat history, saved outputs, feedback records) will be permanently removed. This cannot be undone.`}
+        confirmLabel="Delete project"
+        onConfirm={() => pendingDelete && deleteProject(pendingDelete.id)}
+      />
     </div>
   );
 }

@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens - literal values from the Spotify-inspired reference doc
+ * (near-black immersive dark theme, single functional green accent,
+ * pill/circle geometry, heavy shadow elevation). Applied as visual tokens
+ * only: no Spotify name, wordmark, or logo appears anywhere in the product.
+ * SpotifyMixUI is a proprietary font we don't have rights to use, so Inter
+ * carries the same bold/regular-binary, uppercase-button, compact-scale
+ * typographic voice the doc describes. There is a single fixed theme (no
+ * light/dark toggle), so tokens are declared directly - no :root indirection.
+ */
+@theme {
+  /* Surfaces (Level 0-3 elevation) */
+  --color-canvas: #121212;
+  --color-surface: #181818;
+  --color-surface-2: #1f1f1f;
+  --color-surface-3: #252525;
+  --color-surface-4: #272727;
+
+  /* Text */
+  --color-ink: #ffffff;
+  --color-ink-bright: #fdfdfd;
+  --color-ink-muted: #b3b3b3;
+  --color-ink-faint: #cbcbcb;
+
+  /* Brand accent - functional only: primary actions, active states */
+  --color-accent: #1ed760;
+  --color-accent-strong: #1db954;
+  --color-accent-ink: #0a0a0a;
+
+  /* Semantic */
+  --color-negative: #f3727f;
+  --color-warning: #ffa42b;
+  --color-announcement: #539df5;
+
+  /* Borders */
+  --color-line: #4d4d4d;
+  --color-line-light: #7c7c7c;
+
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-ink);
+  --font-sans: var(--font-inter);
+
+  /* Radius scale (doc section 5) */
+  --radius-badge: 4px;
+  --radius-input: 4px;
+  --radius-card: 8px;
+  --radius-panel: 12px;
+  --radius-pill: 9999px;
+
+  /* Shadow scale (doc section 6) */
+  --shadow-card: 0 8px 8px rgba(0, 0, 0, 0.3);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-line);
+  border-radius: 9999px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Respect the user's reduced-motion preference: drop the fade-in entrance,
+   stop the loading skeleton pulse, and stop the regenerate-icon spin from
+   looking like animated motion (it still communicates "in progress" via a
+   near-instant color-only transition instead). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
