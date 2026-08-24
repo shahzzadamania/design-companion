@@ -43,8 +43,8 @@ export default function DashboardPage() {
     <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#f4f7f5]">
-            <Image src="/logo-mark.png" alt="" width={28} height={28} className="h-full w-full object-cover" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+            <Image src="/logo-mark.png" alt="" width={28} height={28} className="h-full w-full object-contain" />
           </span>
           <span className="text-sm font-semibold uppercase tracking-wide text-accent">Design Companion</span>
         </div>
