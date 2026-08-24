@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Compass, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Compass, Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useHydrated } from "@/lib/hooks";
 import { Button } from "@/components/ui/button";
@@ -41,9 +42,11 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto flex min-h-screen max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-accent">
-          <Sparkles className="h-5 w-5" />
-          <span className="text-sm font-semibold uppercase tracking-wide">Design Companion</span>
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#f4f7f5]">
+            <Image src="/logo-mark.png" alt="" width={28} height={28} className="h-full w-full object-cover" />
+          </span>
+          <span className="text-sm font-semibold uppercase tracking-wide text-accent">Design Companion</span>
         </div>
         <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Your design and product AI workspace</h1>
         <p className="max-w-2xl text-sm text-ink-muted sm:text-base">
