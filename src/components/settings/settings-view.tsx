@@ -6,7 +6,6 @@ import { Download, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 import { Project } from "@/lib/types";
 import { EMPTY_ARRAY, useStore } from "@/lib/store";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { PrivacyNotice } from "@/components/shared/privacy-notice";
 import { Badge } from "@/components/ui/badge";
@@ -60,24 +59,48 @@ export function SettingsView({ project }: { project: Project }) {
             <Sparkles className="h-4 w-4" /> AI provider mode
           </CardTitle>
           <CardDescription>
-            Switch between deterministic mock responses and live Anthropic-backed responses. Live mode requires an{" "}
-            <code className="rounded bg-surface-3 px-1 py-0.5 text-xs">ANTHROPIC_API_KEY</code> set as a server environment
-            variable - it is never exposed to the browser. If unavailable, requests automatically fall back to mock mode.
+            Choose between deterministic mock responses, a local model running on this machine via Ollama, a free
+            cloud model via Groq, or live Anthropic-backed responses. Anthropic and Groq mode each require an API key
+            set as a server environment variable - never exposed to the browser. Local mode requires Ollama running on
+            this machine and never leaves it. If a live mode is unavailable, requests automatically fall back to mock.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex items-center justify-between rounded-lg border border-line bg-surface p-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-ink-faint">Mock</span>
-            <Switch
-              checked={settings.aiProvider === "anthropic"}
-              onCheckedChange={(checked) => setSettings({ aiProvider: checked ? "anthropic" : "mock" })}
-              aria-label="Toggle live AI provider"
-            />
-            <span className="text-sm font-medium text-ink-faint">Live (Anthropic)</span>
+        <CardContent className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="AI provider mode">
+            {(
+              [
+                { value: "mock", label: "Mock" },
+                { value: "local", label: "Local (Ollama)" },
+                { value: "groq", label: "Groq (cloud)" },
+                { value: "anthropic", label: "Live (Anthropic)" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={settings.aiProvider === opt.value}
+                onClick={() => setSettings({ aiProvider: opt.value })}
+                className={`rounded-pill border px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors ${
+                  settings.aiProvider === opt.value
+                    ? "border-transparent bg-accent text-accent-ink"
+                    : "border-line-light text-ink-muted hover:bg-surface-2"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
-          <Badge variant={settings.aiProvider === "anthropic" ? "emerald" : "outline"}>
-            {settings.aiProvider === "anthropic" ? "Live mode requested" : "Mock mode"}
-          </Badge>
+          <div>
+            <Badge variant={settings.aiProvider === "mock" ? "outline" : "emerald"}>
+              {settings.aiProvider === "anthropic"
+                ? "Live mode requested"
+                : settings.aiProvider === "local"
+                  ? "Local mode requested"
+                  : settings.aiProvider === "groq"
+                    ? "Groq mode requested"
+                    : "Mock mode"}
+            </Badge>
+          </div>
         </CardContent>
       </Card>
 

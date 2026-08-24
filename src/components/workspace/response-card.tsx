@@ -105,7 +105,7 @@ export function ResponseCard({
             <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/12 p-2.5 text-xs text-warning" role="status">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
               <span>
-                Live AI mode was requested but unavailable, so this response used mock mode instead.{" "}
+                Live or local AI mode was requested but unavailable, so this response used mock mode instead.{" "}
                 <span className="text-warning">({fallbackReason})</span>
               </span>
             </div>

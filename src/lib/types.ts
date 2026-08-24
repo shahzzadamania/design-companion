@@ -221,7 +221,7 @@ export interface ChatMessage {
   attachments?: AttachedExcerpt[]; // for user messages, so regenerate can reuse them
   response?: StructuredResponse; // for assistant messages
   isFollowUp?: boolean;
-  providerUsed?: "mock" | "anthropic"; // for assistant messages
+  providerUsed?: "mock" | "anthropic" | "local" | "groq"; // for assistant messages
   fallbackReason?: string; // for assistant messages: set when live mode was requested but fell back to mock
 }
 
@@ -352,5 +352,5 @@ export interface SavedArtifact {
 // ---------------------------------------------------------------------------
 
 export interface AppSettings {
-  aiProvider: "mock" | "anthropic";
+  aiProvider: "mock" | "anthropic" | "local" | "groq";
 }

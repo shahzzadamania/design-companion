@@ -19,7 +19,7 @@ import { assessReadiness } from "@/lib/ai/context";
 
 interface AiApiResponse {
   response: StructuredResponse;
-  providerUsed: "mock" | "anthropic";
+  providerUsed: "mock" | "anthropic" | "local" | "groq";
   fallbackReason?: string;
 }
 
@@ -236,6 +236,19 @@ export function WorkspaceView({ project }: { project: Project }) {
           <p className="border-t border-line bg-surface-2 px-4 py-1 text-center text-[10px] text-ink-muted">
             <Sparkles className="mr-1 inline h-3 w-3" />
             Live AI mode enabled - falls back to mock responses automatically if the API is unavailable.
+          </p>
+        )}
+        {settings.aiProvider === "local" && (
+          <p className="border-t border-line bg-surface-2 px-4 py-1 text-center text-[10px] text-ink-muted">
+            <Sparkles className="mr-1 inline h-3 w-3" />
+            Local LLM mode enabled - responses come from a model running on this machine via Ollama and may take a
+            while to generate. Falls back to mock responses automatically if it&apos;s unavailable.
+          </p>
+        )}
+        {settings.aiProvider === "groq" && (
+          <p className="border-t border-line bg-surface-2 px-4 py-1 text-center text-[10px] text-ink-muted">
+            <Sparkles className="mr-1 inline h-3 w-3" />
+            Groq cloud mode enabled - falls back to mock responses automatically if the API is unavailable.
           </p>
         )}
       </main>

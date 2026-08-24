@@ -112,7 +112,7 @@ export const AiRequestSchema = z.object({
   existingCopy: z.string().optional(),
   feedbackRecords: z.array(FeedbackRecordSchema).optional(),
   weighting: WeightingSchema.optional(),
-  preferredProvider: z.enum(["mock", "anthropic"]).optional(),
+  preferredProvider: z.enum(["mock", "anthropic", "local", "groq"]).optional(),
   attachments: z.array(AttachedExcerptSchema).optional(),
 });
 
